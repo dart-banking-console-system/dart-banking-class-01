@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'bank_account.dart';
+import 'deposit_service.dart';
 
 void main() {
   BankAccount? account;
@@ -38,8 +39,15 @@ void main() {
         if (account == null) {
           print('Please create an account first.');
         } else {
-          // TODO: Student 2 - Deposit
-          print('Deposit feature coming soon.');
+          stdout.write('Deposit Amount: ');
+          double? amount = double.tryParse(stdin.readLineSync() ?? '');
+
+          if (amount == null || amount <= 0) {
+            print('Deposit amount must be greater than 0.');
+          } else {
+            deposit(account, amount);
+            print('Deposited \$${amount}. New balance: \$${account.balance}.');
+          }
         }
 
       case '3':
