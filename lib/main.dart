@@ -1,9 +1,13 @@
 import 'dart:io';
+
 import 'bank_account.dart';
 import 'deposit_service.dart';
+import 'transactions.dart';
 
 void main() {
   BankAccount? account;
+
+  List<Transactions> history = [];
 
   while (true) {
     print('\n=== Banking Console System ===');
@@ -32,7 +36,16 @@ void main() {
           print('Initial balance must be greater than 0.');
         } else {
           account = BankAccount(accountNumber, accountHolder, balance);
-          print('Account created for ${account.accountHolder} (\$${account.balance}).');
+          print(
+            'Account created for ${account.accountHolder} (\$${account.balance}).',
+          );
+
+          history.clear();
+
+          print(
+            'Account created for ${account.accountHolder} '
+            '(\$${account.balance}).',
+          );
         }
 
       case '2':
@@ -47,6 +60,19 @@ void main() {
           } else {
             deposit(account, amount);
             print('Deposited \$${amount}. New balance: \$${account.balance}.');
+
+            history.add(
+              Transactions(
+                account.accountNumber,
+                account.accountHolder,
+                account.balance,
+                id: 'T${history.length + 1}',
+                amount: amount,
+                type: 'Deposit',
+                date: DateTime.now(),
+                description: 'Money deposited into account',
+              ),
+            );
           }
         }
 
@@ -56,6 +82,20 @@ void main() {
         } else {
           // TODO: Student 3 - Withdraw
           print('Withdraw feature coming soon.');
+
+          // add withdraw
+          history.add(
+            Transactions(
+              account.accountNumber,
+              account.accountHolder,
+              account.balance,
+              id: 'T${history.length + 1}',
+              amount: 0.0, // note wait withdraw amount
+              type: 'Withdraw',
+              date: DateTime.now(),
+              description: 'Money Withdraw from account',
+            ),
+          );
         }
 
       case '4':
@@ -69,10 +109,17 @@ void main() {
       case '5':
         if (account == null) {
           print('Please create an account first.');
+        } else if (history.isEmpty) {
+          print('No transaction history!');
         } else {
-          // TODO: Student 5 - Transaction History
-          print('Transaction History feature coming soon.');
+          print('\n===== Transaction History =====');
+
+          for (Transactions trans in history) {
+            trans.displayTransaction();
+            print('-------------------------');
+          }
         }
+        break;
 
       case '6':
         print('Goodbye!');
